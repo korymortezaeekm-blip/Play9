@@ -223,9 +223,7 @@
 
 <script>
   // Google Sheet web app (saves RSVPs, emails Kory, and feeds the "Who's coming" list).
-  const SHEET_URL = "";
-  // Fallback used only until SHEET_URL is set: emails each RSVP via formsubmit.co.
-  const FORM_ENDPOINT = "https://formsubmit.co/ajax/korymws@gmail.com";
+  const SHEET_URL = "https://script.google.com/macros/s/AKfycbxLAN0Ae7G6rvXUET354sJJNQtz0lbB4339o1bGviImkl5nFeCXOYrtlqaPMDZ0iUZt1w/exec";
 
   const $ = (id) => document.getElementById(id);
   const form = $("rsvp"), yesFields = $("yesFields"), err = $("err"), btn = $("submitBtn");
@@ -347,37 +345,16 @@
       note: $("note").value.trim(),
     };
 
-    const payload = {
-      "Name": d.name,
-      "Coming?": coming ? "YES" : "No",
-      "Who's coming": coming ? [d.name, ...d.guests].join(", ") : "—",
-      "Total people": coming ? 1 + d.guests.length : 0,
-      "Side dish": d.bringing || "—",
-      "Note": d.note || "—",
-      "_subject": `🎄 RSVP: ${d.name} — ${coming ? `YES (${1 + d.guests.length})` : "can't make it"}`,
-      "_template": "table",
-      "_captcha": "false",
-    };
 
     btn.disabled = true; btn.textContent = "Sending…";
     try {
-      if (SHEET_URL) {
-        const res = await fetch(SHEET_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ name: d.name, attending: d.attending, guests: d.guests, side: d.bringing, note: d.note }),
-        });
-        const out = await res.json().catch(() => ({}));
-        if (!res.ok || !out.ok) throw new Error(out.error || "send failed");
-      } else {
-        const res = await fetch(FORM_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        const out = await res.json().catch(() => ({}));
-        if (!res.ok || String(out.success) === "false") throw new Error(out.message || "send failed");
-      }
+      const res = await fetch(SHEET_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ name: d.name, attending: d.attending, guests: d.guests, side: d.bringing, note: d.note }),
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok || !out.ok) throw new Error(out.error || "send failed");
       try { localStorage.setItem("mortezaee-rsvp", JSON.stringify(d)); } catch (e) {}
       showDone(d);
       loadList();
