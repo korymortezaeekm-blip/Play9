@@ -225,6 +225,7 @@
     if (focus) inp.focus();
   }
   $("addGuest").onclick = () => addGuest(true);
+  addGuest(false);
   const guestNames = () => [...guestsBox.querySelectorAll("input")].map(i => i.value.trim()).filter(Boolean);
 
   function showError(msg) { err.textContent = msg; err.classList.remove("hidden"); }
