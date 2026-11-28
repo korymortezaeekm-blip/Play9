@@ -83,6 +83,19 @@
   .choice input:checked + span.yes { border-color: var(--green); background: var(--green); color: #fff; }
   .choice input:checked + span.no { border-color: var(--red); background: var(--red); color: #fff; }
   .choice input:focus-visible + span { box-shadow: 0 0 0 3px rgba(184,145,58,.35); }
+  .guest { display: flex; gap: 8px; margin-bottom: 10px; }
+  .guest input { flex: 1; min-width: 0; }
+  .guest .rm {
+    width: 48px; flex: none;
+    border: 1.5px solid var(--line); border-radius: 10px; background: #fff;
+    color: var(--muted); font-size: 22px; cursor: pointer;
+  }
+  .addbtn {
+    width: 100%; padding: 13px;
+    font: inherit; font-weight: 700; font-size: 16px; color: var(--green);
+    background: #fff; border: 2px dashed var(--line); border-radius: 10px; cursor: pointer;
+  }
+  .addbtn:hover { border-color: var(--gold); }
   .stepper { display: flex; align-items: center; gap: 10px; }
   .stepper button {
     width: 52px; height: 52px; flex: none;
@@ -147,13 +160,10 @@
 
       <div id="yesFields" class="hidden">
         <div class="field">
-          <label for="count">How many people total?</label>
-          <div class="stepper">
-            <button type="button" id="minus" aria-label="One fewer">−</button>
-            <input type="number" id="count" name="count" min="1" max="30" value="1" inputmode="numeric">
-            <button type="button" id="plus" aria-label="One more">+</button>
-          </div>
-          <div class="hint">Count yourself, plus everyone coming with you (kids too).</div>
+          <span class="q">Who's coming with you?</span>
+          <div class="hint" style="margin:-4px 0 10px">You're already on the list. Add everyone else in your group, kids too.</div>
+          <div id="guests"></div>
+          <button type="button" class="addbtn" id="addGuest">＋ Add a person</button>
         </div>
         <div class="field">
           <label for="bringing">What side are you bringing?</label>
@@ -192,14 +202,30 @@
   const FORM_ENDPOINT = "https://formsubmit.co/ajax/korymws@gmail.com";
 
   const $ = (id) => document.getElementById(id);
-  const form = $("rsvp"), yesFields = $("yesFields"), count = $("count"), err = $("err"), btn = $("submitBtn");
+  const form = $("rsvp"), yesFields = $("yesFields"), err = $("err"), btn = $("submitBtn");
 
   form.querySelectorAll('input[name=attending]').forEach(r =>
     r.addEventListener("change", () => yesFields.classList.toggle("hidden", r.value !== "Yes" || !r.checked)));
 
-  const clamp = (n) => Math.max(1, Math.min(30, n || 1));
-  $("minus").onclick = () => { count.value = clamp(+count.value - 1); };
-  $("plus").onclick  = () => { count.value = clamp(+count.value + 1); };
+  const guestsBox = $("guests");
+  function addGuest(focus) {
+    const row = document.createElement("div");
+    row.className = "guest";
+    const inp = document.createElement("input");
+    inp.type = "text";
+    inp.placeholder = "Name";
+    inp.setAttribute("aria-label", "Guest name");
+    const rm = document.createElement("button");
+    rm.type = "button"; rm.className = "rm"; rm.textContent = "×";
+    rm.setAttribute("aria-label", "Remove this person");
+    rm.onclick = () => row.remove();
+    inp.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); addGuest(true); } });
+    row.append(inp, rm);
+    guestsBox.append(row);
+    if (focus) inp.focus();
+  }
+  $("addGuest").onclick = () => addGuest(true);
+  const guestNames = () => [...guestsBox.querySelectorAll("input")].map(i => i.value.trim()).filter(Boolean);
 
   function showError(msg) { err.textContent = msg; err.classList.remove("hidden"); }
 
@@ -208,7 +234,9 @@
     $("doneCard").classList.remove("hidden");
     if (d.attending === "Yes") {
       $("doneTitle").textContent = "See you there!";
-      $("doneMsg").textContent = `Thanks, ${d.name}! We've got you down for ${d.count} ${d.count == 1 ? "person" : "people"}. Merry Christmas! 🎄`;
+      $("doneMsg").textContent = (d.guests && d.guests.length
+        ? `Thanks, ${d.name}! We've got you down with ${d.guests.length > 1 ? d.guests.slice(0, -1).join(", ") + " and " + d.guests[d.guests.length - 1] : d.guests[0]}. Merry Christmas! 🎄`
+        : `Thanks, ${d.name}! We've got you down. Merry Christmas! 🎄`);
     } else {
       $("doneTitle").textContent = "We'll miss you!";
       $("doneMsg").textContent = `Thanks for letting us know, ${d.name}. Merry Christmas! ❤️`;
@@ -239,7 +267,7 @@
     const d = {
       name,
       attending: att.value,
-      count: coming ? clamp(+count.value) : 0,
+      guests: coming ? guestNames() : [],
       bringing: coming ? $("bringing").value.trim() : "",
       note: $("note").value.trim(),
     };
@@ -247,10 +275,11 @@
     const payload = {
       "Name": d.name,
       "Coming?": coming ? "YES" : "No",
-      "Number of people": d.count,
+      "Who's coming": coming ? [d.name, ...d.guests].join(", ") : "—",
+      "Total people": coming ? 1 + d.guests.length : 0,
       "Side dish": d.bringing || "—",
       "Note": d.note || "—",
-      "_subject": `🎄 RSVP: ${d.name} — ${coming ? `YES (${d.count})` : "can't make it"}`,
+      "_subject": `🎄 RSVP: ${d.name} — ${coming ? `YES (${1 + d.guests.length})` : "can't make it"}`,
       "_template": "table",
       "_captcha": "false",
     };
