@@ -111,6 +111,9 @@
   .done .big { font-family: "Great Vibes", cursive; font-size: 46px; color: var(--red); margin: 0; line-height: 1.1; }
   .done p { margin: 10px 0; }
   .linkbtn { background: none; border: none; color: var(--muted); text-decoration: underline; font: inherit; font-size: 14px; cursor: pointer; margin-top: 10px; }
+  .menu { text-align: center; background: var(--card); border: 1px dashed var(--gold); border-radius: 14px; padding: 14px 16px; margin: 0 0 18px; color: var(--green); }
+  .menu p { margin: 4px 0; }
+  .menu-title { font-weight: 700; color: var(--red); font-size: 17px; }
   .details { text-align: center; color: var(--green); font-size: 14px; margin-top: 26px; }
   .details a { color: var(--red); }
 </style>
@@ -122,11 +125,16 @@
   <h1>Will you be there?</h1>
   <p class="sub">Let Kory &amp; Angie know by tapping below 🎄</p>
 
+  <div class="menu">
+    <p class="menu-title">🍝 It's a lasagna dinner!</p>
+    <p>Please bring a <strong>side to share</strong> and <strong>beverages of your choice</strong>.</p>
+  </div>
+
   <section class="card" id="formCard">
     <form id="rsvp" novalidate>
       <div class="field">
         <label for="name">Your name</label>
-        <input type="text" id="name" name="name" autocomplete="name" placeholder="e.g. Aunt Linda" required>
+        <input type="text" id="name" name="name" autocomplete="name" placeholder="e.g. Alisha" required>
       </div>
 
       <div class="field">
@@ -148,14 +156,14 @@
           <div class="hint">Count yourself, plus everyone coming with you (kids too).</div>
         </div>
         <div class="field">
-          <label for="bringing">Bringing anything? <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
-          <input type="text" id="bringing" name="bringing" placeholder="e.g. green bean casserole, pie">
+          <label for="bringing">What side are you bringing?</label>
+          <input type="text" id="bringing" name="bringing" placeholder="e.g. Caesar salad, garlic bread">
         </div>
       </div>
 
       <div class="field">
-        <label for="note">Note for Kory &amp; Angie <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
-        <textarea id="note" name="note" placeholder="Allergies, arriving late, Merry Christmas!…"></textarea>
+        <label for="note">Arriving late or anything else? <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+        <textarea id="note" name="note" placeholder="e.g. We'll be arriving around 4:30"></textarea>
       </div>
 
       <input class="honey" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -174,7 +182,7 @@
   </section>
 
   <p class="details">
-    Saturday, December 26th · Starts at 3pm · Dinner at 5pm<br>
+    Saturday, December 26th · Starts at 3pm · Lasagna dinner at 5pm<br>
     <a href="https://maps.google.com/?q=254+Craigway+Rd,+Clearwater,+MN+55320" target="_blank" rel="noopener">254 Craigway Rd., Clearwater, MN 55320</a>
   </p>
 </main>
@@ -240,7 +248,7 @@
       "Name": d.name,
       "Coming?": coming ? "YES" : "No",
       "Number of people": d.count,
-      "Bringing": d.bringing || "—",
+      "Side dish": d.bringing || "—",
       "Note": d.note || "—",
       "_subject": `🎄 RSVP: ${d.name} — ${coming ? `YES (${d.count})` : "can't make it"}`,
       "_template": "table",
