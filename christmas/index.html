@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mortezaee Christmas RSVP</title>
+<meta name="description" content="RSVP for Mortezaee Christmas — Saturday, December 26th at Kory & Angie's.">
+<meta property="og:title" content="Mortezaee Christmas 🎄 RSVP">
+<meta property="og:description" content="Saturday, December 26th · Starts at 3pm · Dinner at 5pm. Tap to let us know you're coming!">
+<meta property="og:image" content="invite.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #fbf5e8;
+    --card: #fffaf0;
+    --red: #9e1b22;
+    --red-dark: #7a1218;
+    --green: #1f3d24;
+    --gold: #b8913a;
+    --ink: #2a2a2a;
+    --muted: #6b6255;
+    --line: #e6d9bd;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Libre Baskerville", Georgia, serif;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 20px 16px 48px; }
+  .invite {
+    display: block; width: 100%; height: auto;
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgba(80, 40, 10, .18);
+  }
+  h1 {
+    font-family: "Great Vibes", cursive;
+    font-weight: 400;
+    color: var(--red);
+    font-size: clamp(44px, 12vw, 64px);
+    line-height: 1.05;
+    text-align: center;
+    margin: 28px 0 4px;
+  }
+  .sub { text-align: center; color: var(--green); margin: 0 0 22px; font-size: 15px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 22px 18px;
+    box-shadow: 0 4px 16px rgba(80, 40, 10, .08);
+  }
+  label, .q { display: block; font-weight: 700; color: var(--green); margin: 0 0 8px; font-size: 16px; }
+  .field { margin-bottom: 20px; }
+  input[type=text], input[type=number], textarea {
+    width: 100%;
+    font: inherit;
+    font-size: 17px;
+    padding: 13px 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+  }
+  input:focus, textarea:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(184,145,58,.2); }
+  textarea { min-height: 80px; resize: vertical; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .choice input { position: absolute; opacity: 0; pointer-events: none; }
+  .choice span {
+    display: block; text-align: center;
+    padding: 16px 8px;
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    background: #fff;
+    font-size: 16px; font-weight: 700;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .choice input:checked + span.yes { border-color: var(--green); background: var(--green); color: #fff; }
+  .choice input:checked + span.no { border-color: var(--red); background: var(--red); color: #fff; }
+  .choice input:focus-visible + span { box-shadow: 0 0 0 3px rgba(184,145,58,.35); }
+  .stepper { display: flex; align-items: center; gap: 10px; }
+  .stepper button {
+    width: 52px; height: 52px; flex: none;
+    border-radius: 50%;
+    border: 2px solid var(--line); background: #fff;
+    font-size: 26px; line-height: 1; color: var(--red);
+    cursor: pointer;
+  }
+  .stepper input { text-align: center; font-size: 22px; font-weight: 700; max-width: 90px; }
+  .hint { color: var(--muted); font-size: 13px; margin-top: 6px; }
+  .hidden { display: none !important; }
+  .honey { position: absolute; left: -9999px; }
+  .submit {
+    width: 100%;
+    font: inherit; font-weight: 700; font-size: 18px;
+    padding: 16px;
+    border: none; border-radius: 12px;
+    background: var(--red); color: #fff;
+    cursor: pointer;
+    box-shadow: 0 4px 0 var(--red-dark);
+  }
+  .submit:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--red-dark); }
+  .submit:disabled { opacity: .6; cursor: wait; }
+  .error { color: var(--red); font-size: 14px; margin: 12px 0 0; text-align: center; }
+  .done { text-align: center; padding: 10px 4px; }
+  .done .big { font-family: "Great Vibes", cursive; font-size: 46px; color: var(--red); margin: 0; line-height: 1.1; }
+  .done p { margin: 10px 0; }
+  .linkbtn { background: none; border: none; color: var(--muted); text-decoration: underline; font: inherit; font-size: 14px; cursor: pointer; margin-top: 10px; }
+  .details { text-align: center; color: var(--green); font-size: 14px; margin-top: 26px; }
+  .details a { color: var(--red); }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <img class="invite" src="invite.webp" alt="Mortezaee Christmas — Saturday, December 26th. Starts at 3pm, dinner at 5pm. Kory & Angie's, 254 Craigway Rd., Clearwater, MN 55320." width="1024" height="1536">
+
+  <h1>Will you be there?</h1>
+  <p class="sub">Let Kory &amp; Angie know by tapping below 🎄</p>
+
+  <section class="card" id="formCard">
+    <form id="rsvp" novalidate>
+      <div class="field">
+        <label for="name">Your name</label>
+        <input type="text" id="name" name="name" autocomplete="name" placeholder="e.g. Aunt Linda" required>
+      </div>
+
+      <div class="field">
+        <span class="q">Are you coming?</span>
+        <div class="choices" role="radiogroup">
+          <label class="choice"><input type="radio" name="attending" value="Yes"><span class="yes">🎉 Yes!</span></label>
+          <label class="choice"><input type="radio" name="attending" value="No"><span class="no">😢 Can't make it</span></label>
+        </div>
+      </div>
+
+      <div id="yesFields" class="hidden">
+        <div class="field">
+          <label for="count">How many people total?</label>
+          <div class="stepper">
+            <button type="button" id="minus" aria-label="One fewer">−</button>
+            <input type="number" id="count" name="count" min="1" max="30" value="1" inputmode="numeric">
+            <button type="button" id="plus" aria-label="One more">+</button>
+          </div>
+          <div class="hint">Count yourself, plus everyone coming with you (kids too).</div>
+        </div>
+        <div class="field">
+          <label for="bringing">Bringing anything? <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+          <input type="text" id="bringing" name="bringing" placeholder="e.g. green bean casserole, pie">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="note">Note for Kory &amp; Angie <span style="font-weight:400;color:var(--muted)">(optional)</span></label>
+        <textarea id="note" name="note" placeholder="Allergies, arriving late, Merry Christmas!…"></textarea>
+      </div>
+
+      <input class="honey" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+      <button class="submit" type="submit" id="submitBtn">Send my RSVP</button>
+      <p class="error hidden" id="err" role="alert"></p>
+    </form>
+  </section>
+
+  <section class="card hidden" id="doneCard">
+    <div class="done">
+      <p class="big" id="doneTitle">Thank you!</p>
+      <p id="doneMsg"></p>
+      <button class="linkbtn" id="again" type="button">Need to change something? Send another RSVP</button>
+    </div>
+  </section>
+
+  <p class="details">
+    Saturday, December 26th · Starts at 3pm · Dinner at 5pm<br>
+    <a href="https://maps.google.com/?q=254+Craigway+Rd,+Clearwater,+MN+55320" target="_blank" rel="noopener">254 Craigway Rd., Clearwater, MN 55320</a>
+  </p>
+</main>
+
+<script>
+  // Where RSVPs are emailed (via formsubmit.co).
+  const FORM_ENDPOINT = "https://formsubmit.co/ajax/korymws@gmail.com";
+
+  const $ = (id) => document.getElementById(id);
+  const form = $("rsvp"), yesFields = $("yesFields"), count = $("count"), err = $("err"), btn = $("submitBtn");
+
+  form.querySelectorAll('input[name=attending]').forEach(r =>
+    r.addEventListener("change", () => yesFields.classList.toggle("hidden", r.value !== "Yes" || !r.checked)));
+
+  const clamp = (n) => Math.max(1, Math.min(30, n || 1));
+  $("minus").onclick = () => { count.value = clamp(+count.value - 1); };
+  $("plus").onclick  = () => { count.value = clamp(+count.value + 1); };
+
+  function showError(msg) { err.textContent = msg; err.classList.remove("hidden"); }
+
+  function showDone(d) {
+    $("formCard").classList.add("hidden");
+    $("doneCard").classList.remove("hidden");
+    if (d.attending === "Yes") {
+      $("doneTitle").textContent = "See you there!";
+      $("doneMsg").textContent = `Thanks, ${d.name}! We've got you down for ${d.count} ${d.count == 1 ? "person" : "people"}. Merry Christmas! 🎄`;
+    } else {
+      $("doneTitle").textContent = "We'll miss you!";
+      $("doneMsg").textContent = `Thanks for letting us know, ${d.name}. Merry Christmas! ❤️`;
+    }
+    window.scrollTo({ top: $("doneCard").offsetTop - 20, behavior: "smooth" });
+  }
+
+  $("again").onclick = () => {
+    $("doneCard").classList.add("hidden");
+    $("formCard").classList.remove("hidden");
+  };
+
+  try {
+    const saved = JSON.parse(localStorage.getItem("mortezaee-rsvp") || "null");
+    if (saved) showDone(saved);
+  } catch (e) {}
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    err.classList.add("hidden");
+    const name = $("name").value.trim();
+    const att = form.querySelector('input[name=attending]:checked');
+    if (!name) { showError("Please enter your name."); $("name").focus(); return; }
+    if (!att) { showError("Please tap Yes or Can't make it."); return; }
+    if (form._honey.value) return;
+
+    const coming = att.value === "Yes";
+    const d = {
+      name,
+      attending: att.value,
+      count: coming ? clamp(+count.value) : 0,
+      bringing: coming ? $("bringing").value.trim() : "",
+      note: $("note").value.trim(),
+    };
+
+    const payload = {
+      "Name": d.name,
+      "Coming?": coming ? "YES" : "No",
+      "Number of people": d.count,
+      "Bringing": d.bringing || "—",
+      "Note": d.note || "—",
+      "_subject": `🎄 RSVP: ${d.name} — ${coming ? `YES (${d.count})` : "can't make it"}`,
+      "_template": "table",
+      "_captcha": "false",
+    };
+
+    btn.disabled = true; btn.textContent = "Sending…";
+    try {
+      const res = await fetch(FORM_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok || String(out.success) === "false") throw new Error(out.message || "send failed");
+      try { localStorage.setItem("mortezaee-rsvp", JSON.stringify(d)); } catch (e) {}
+      showDone(d);
+    } catch (e2) {
+      showError("Hmm, that didn't go through. Please try again, or just text Kory.");
+    } finally {
+      btn.disabled = false; btn.textContent = "Send my RSVP";
+    }
+  });
+</script>
+</body>
+</html>
