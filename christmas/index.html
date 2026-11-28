@@ -127,6 +127,18 @@
   .menu { text-align: center; background: var(--card); border: 1px dashed var(--gold); border-radius: 14px; padding: 14px 16px; margin: 0 0 18px; color: var(--green); }
   .menu p { margin: 4px 0; }
   .menu-title { font-weight: 700; color: var(--red); font-size: 17px; }
+  .list { margin-top: 18px; }
+  .list h2 { font-family: "Great Vibes", cursive; font-weight: 400; color: var(--red); font-size: 40px; text-align: center; margin: 0; line-height: 1.1; }
+  .list h3 { color: var(--green); font-size: 16px; margin: 20px 0 4px; }
+  .tally { text-align: center; color: var(--green); font-weight: 700; margin: 4px 0 14px; }
+  .list ul { list-style: none; padding: 0; margin: 0; }
+  #comingList li { padding: 10px 2px; border-top: 1px solid var(--line); }
+  #comingList li:first-child { border-top: none; }
+  #comingList .who { font-weight: 700; color: var(--ink); }
+  #comingList .with { color: var(--muted); font-size: 14px; }
+  .sides li { padding: 4px 0; font-size: 15px; }
+  .sides .by { color: var(--muted); font-size: 13px; }
+  .cant { color: var(--muted); font-size: 13px; margin: 18px 0 0; text-align: center; }
   .details { text-align: center; color: var(--green); font-size: 14px; margin-top: 26px; }
   .details a { color: var(--red); }
 </style>
@@ -191,6 +203,18 @@
     </div>
   </section>
 
+  <section class="card list hidden" id="listCard" aria-live="polite">
+    <h2>Who's coming 🎄</h2>
+    <p class="tally" id="tally"></p>
+    <ul id="comingList"></ul>
+    <div id="sidesWrap" class="hidden">
+      <h3>Sides so far</h3>
+      <p class="hint" style="margin:0 0 8px">Pick something different so we get a good spread!</p>
+      <ul id="sidesList" class="sides"></ul>
+    </div>
+    <p class="cant hidden" id="cantLine"></p>
+  </section>
+
   <p class="details">
     Saturday, December 26th · Starts at 3pm · Lasagna dinner at 5pm<br>
     <a href="https://maps.google.com/?q=254+Craigway+Rd,+Clearwater,+MN+55320" target="_blank" rel="noopener">254 Craigway Rd., Clearwater, MN 55320</a>
@@ -198,7 +222,9 @@
 </main>
 
 <script>
-  // Where RSVPs are emailed (via formsubmit.co).
+  // Google Sheet web app (saves RSVPs, emails Kory, and feeds the "Who's coming" list).
+  const SHEET_URL = "";
+  // Fallback used only until SHEET_URL is set: emails each RSVP via formsubmit.co.
   const FORM_ENDPOINT = "https://formsubmit.co/ajax/korymws@gmail.com";
 
   const $ = (id) => document.getElementById(id);
@@ -255,6 +281,54 @@
     if (saved) showDone(saved);
   } catch (e) {}
 
+  function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  async function loadList() {
+    if (!SHEET_URL) return;
+    try {
+      const res = await fetch(SHEET_URL + "?t=" + Date.now());
+      const out = await res.json();
+      if (!out.ok || !Array.isArray(out.rsvps)) return;
+      const yes = out.rsvps.filter(r => r.coming);
+      const no = out.rsvps.filter(r => !r.coming);
+      const people = yes.reduce((n, r) => n + (Number(r.total) || 0), 0);
+
+      $("tally").textContent = yes.length
+        ? `${people} ${people === 1 ? "person" : "people"} so far`
+        : "No one yet. Be the first!";
+
+      const ul = $("comingList");
+      ul.replaceChildren();
+      yes.forEach(r => {
+        const li = el("li");
+        li.append(el("span", "who", r.name));
+        const others = (r.everyone || []).slice(1);
+        if (others.length) li.append(el("div", "with", "with " + others.join(", ")));
+        ul.append(li);
+      });
+
+      const sides = yes.filter(r => r.side);
+      const sl = $("sidesList");
+      sl.replaceChildren();
+      sides.forEach(r => {
+        const li = el("li", null, "🍽️ " + r.side + " ");
+        li.append(el("span", "by", "· " + r.name));
+        sl.append(li);
+      });
+      $("sidesWrap").classList.toggle("hidden", !sides.length);
+
+      $("cantLine").textContent = no.length ? "Can't make it: " + no.map(r => r.name).join(", ") : "";
+      $("cantLine").classList.toggle("hidden", !no.length);
+      $("listCard").classList.remove("hidden");
+    } catch (e) { /* list is a nice-to-have; the form still works */ }
+  }
+  loadList();
+
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     err.classList.add("hidden");
@@ -287,15 +361,26 @@
 
     btn.disabled = true; btn.textContent = "Sending…";
     try {
-      const res = await fetch(FORM_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const out = await res.json().catch(() => ({}));
-      if (!res.ok || String(out.success) === "false") throw new Error(out.message || "send failed");
+      if (SHEET_URL) {
+        const res = await fetch(SHEET_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ name: d.name, attending: d.attending, guests: d.guests, side: d.bringing, note: d.note }),
+        });
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok || !out.ok) throw new Error(out.error || "send failed");
+      } else {
+        const res = await fetch(FORM_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok || String(out.success) === "false") throw new Error(out.message || "send failed");
+      }
       try { localStorage.setItem("mortezaee-rsvp", JSON.stringify(d)); } catch (e) {}
       showDone(d);
+      loadList();
     } catch (e2) {
       showError("Hmm, that didn't go through. Please try again, or just text Kory.");
     } finally {
