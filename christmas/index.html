@@ -135,7 +135,10 @@
   #comingList li { padding: 10px 2px; border-top: 1px solid var(--line); }
   #comingList li:first-child { border-top: none; }
   #comingList .who { font-weight: 700; color: var(--ink); }
-  #comingList .with { color: var(--muted); font-size: 14px; }
+  #comingList .party { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  #comingList .num { flex: none; min-width: 28px; height: 28px; padding: 0 8px; border-radius: 14px; background: var(--green); color: #fff; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+  #comingList .with { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  #comingList .guestname { background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: 14px; color: var(--ink); }
   .sides li { padding: 4px 0; font-size: 15px; }
   .sides .by { color: var(--muted); font-size: 13px; }
   .cant { color: var(--muted); font-size: 13px; margin: 18px 0 0; text-align: center; }
@@ -303,9 +306,17 @@
       ul.replaceChildren();
       yes.forEach(r => {
         const li = el("li");
-        li.append(el("span", "who", r.name));
-        const others = (r.everyone || []).slice(1);
-        if (others.length) li.append(el("div", "with", "with " + others.join(", ")));
+        const everyone = (r.everyone && r.everyone.length) ? r.everyone : [r.name];
+        const head = el("div", "party");
+        head.append(el("span", "who", r.name));
+        head.append(el("span", "num", String(everyone.length)));
+        li.append(head);
+        const others = everyone.slice(1);
+        if (others.length) {
+          const g = el("div", "with");
+          others.forEach(n => g.append(el("span", "guestname", n)));
+          li.append(g);
+        }
         ul.append(li);
       });
 
